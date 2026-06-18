@@ -1,0 +1,101 @@
+WORKING CDP + PLAYWRIGHT PROCESS
+
+STEP 1
+
+Open Terminal #1
+
+Paste:
+
+google-chrome --remote-debugging-port=9222 --user-data-dir=/tmp/chrome-debug
+
+Press Enter.
+
+A Chrome window should open.
+
+DO NOT close this terminal.
+
+STEP 2
+
+Open Terminal #2
+
+Paste:
+
+curl http://127.0.0.1:9222/json/version
+
+Press Enter.
+
+Expected:
+You should see JSON output containing:
+
+"Browser": "Chrome/..."
+"webSocketDebuggerUrl": "ws://127.0.0.1:9222/..."
+
+If JSON appears, CDP is working.
+
+STEP 3
+
+In your Python script paste:
+
+from playwright.sync_api import sync_playwright
+
+with sync_playwright() as p:
+browser = p.chromium.connect_over_cdp(
+"http://127.0.0.1:9222"
+)
+
+```
+context = browser.contexts[0]
+page = context.new_page()
+
+page.goto("https://youtube.com")
+
+input("Press Enter to quit...")
+```
+
+STEP 4
+
+Run:
+
+python3 your_script.py
+
+Expected:
+Playwright opens a new tab inside the already-open Chrome window.
+
+STEP 5
+
+If you want YouTube/Gmail/Facebook already signed in:
+
+1. Open Chrome using STEP 1.
+2. Sign in manually once.
+3. Run Python script.
+4. Playwright will reuse that Chrome session.
+
+QUICK CHECKS
+
+Check Chrome is listening:
+
+ss -ltnp | grep 9222
+
+Expected:
+
+LISTEN ... 127.0.0.1:9222
+
+Check CDP:
+
+curl http://127.0.0.1:9222/json/version
+
+Expected:
+
+JSON output.
+
+SUCCESS CRITERIA
+
+✓ Chrome opened with STEP 1
+
+✓ curl returns JSON
+
+✓ browser.contexts prints a context
+
+✓ page.goto() opens a tab
+
+✓ Signed-in session is available
